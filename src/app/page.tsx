@@ -1,65 +1,185 @@
-import Image from "next/image";
+'use client';
+import { useState, useEffect } from 'react';
+import { LoadingScreen } from '@projects/ui';
+import { DiscordEmbedConfig } from '@/types/embed';
+import '../../packages/monorepo-ref/packages/ui/src/LoadingScreen.css';
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+export default function CreatorPage() {
+    const [isLoading, setIsLoading] = useState(true);
+    const [status, setStatus] = useState('');
+    const [key, setKey] = useState('');
+    const [config, setConfig] = useState<DiscordEmbedConfig>({
+        title: '',
+        description: '',
+        url: '',
+        site_name: 'e.potatogamer.uk',
+        image: '',
+        color: '#646cff',
+        redirect_url: '',
+    });
+
+    useEffect(() => {
+        const timer = setTimeout(() => setIsLoading(false), 800);
+        return () => clearTimeout(timer);
+    }, []);
+
+    const handleSave = async () => {
+        setStatus('Syncing with SQLite...');
+        const res = await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key, config }),
+        });
+        if (res.ok) {
+            setStatus(`Success! Link: e.potatogamer.uk/${key}`);
+        } else {
+            setStatus('Failed to save.');
+        }
+    };
+
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    return (
+        <>
+            <LoadingScreen isVisible={isLoading} />
+
+            <main className="container">
+                <header className="app-header">
+                    <h1 className="glow-text">EMBED ARCHITECT</h1>
+                </header>
+
+                <div className="main-grid">
+                    {/* LEFT SIDE: Editor */}
+                    <div className="glass-card">
+
+                        <div className="section-label">Link</div>
+
+                        <div className="input-group">
+                            <label>Slug</label>
+                            <input
+                                placeholder="e.g. twitter"
+                                value={key}
+                                onChange={e => setKey(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Redirect URL</label>
+                            <input
+                                placeholder="https://... (where humans land)"
+                                value={config.redirect_url || ''}
+                                onChange={e => setConfig({...config, redirect_url: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="section-label">Embed</div>
+
+                        <div className="input-group">
+                            <label>Site Name</label>
+                            <input
+                                placeholder="e.potatogamer.uk"
+                                value={config.site_name || ''}
+                                onChange={e => setConfig({...config, site_name: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Title</label>
+                            <input
+                                placeholder="Embed title..."
+                                value={config.title || ''}
+                                onChange={e => setConfig({...config, title: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Title Link URL</label>
+                            <input
+                                placeholder="https://... (makes title clickable)"
+                                value={config.url || ''}
+                                onChange={e => setConfig({...config, url: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Description</label>
+                            <textarea
+                                rows={4}
+                                placeholder="Embed description..."
+                                value={config.description || ''}
+                                onChange={e => setConfig({...config, description: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Image URL</label>
+                            <input
+                                placeholder="https://..."
+                                value={config.image || ''}
+                                onChange={e => setConfig({...config, image: e.target.value})}
+                            />
+                        </div>
+
+                        <div className="input-group">
+                            <label>Accent Color</label>
+                            <input
+                                type="color"
+                                style={{ height: '46px', padding: '0 5px', cursor: 'pointer' }}
+                                value={config.color || '#646cff'}
+                                onChange={e => setConfig({...config, color: e.target.value})}
+                            />
+                        </div>
+
+                        <button className="primary-btn" onClick={handleSave}>
+                            SAVE TO PI
+                        </button>
+
+                        {status && <div className="status-indicator">{status}</div>}
+                    </div>
+
+                    {/* RIGHT SIDE: Discord Preview */}
+                    <div className="preview-pane">
+                        <div className="input-group" style={{ marginBottom: '1rem', textAlign: 'center' }}>
+                            <label style={{ justifyContent: 'center' }}>Discord Preview</label>
+                        </div>
+
+                        <div className="discord-mockup">
+                            <div className="user-avatar">U</div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                                {/* Username + timestamp */}
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '4px' }}>
+                                    <span style={{ fontWeight: 'bold', color: 'white', fontSize: '15px' }}>User</span>
+                                    <span style={{ fontSize: '12px', color: '#949ba4' }}>Today at {timestamp}</span>
+                                </div>
+
+                                {/* The pasted link */}
+                                <div style={{ fontSize: '15px', color: '#00a8fc', marginBottom: '8px', wordBreak: 'break-all' }}>
+                                    https://e.potatogamer.uk/{key || 'slug'}
+                                </div>
+
+                                {/* Link unfurl embed */}
+                                <div className="embed-card" style={{ borderLeftColor: config.color }}>
+                                    <div className="embed-site-name">
+                                        {config.site_name || 'e.potatogamer.uk'}
+                                    </div>
+
+                                    <div className="embed-title">
+                                        {config.title || 'Embed Title'}
+                                    </div>
+
+                                    <div className="embed-description">
+                                        {config.description || 'Description will appear here...'}
+                                    </div>
+
+                                    {config.image && (
+                                        <img src={config.image} className="embed-image" alt="embed" />
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </>
+    );
 }

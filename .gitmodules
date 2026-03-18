@@ -1,0 +1,3 @@
+[submodule "packages/monorepo-ref"]
+	path = packages/monorepo-ref
+	url = https://github.com/thepotatogamer0/projects.potatogamer.uk.git

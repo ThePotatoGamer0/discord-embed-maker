@@ -1,0 +1,8 @@
+-- CreateTable
+CREATE TABLE "Embed" (
+    "key" TEXT NOT NULL PRIMARY KEY,
+    "config" TEXT NOT NULL,
+    "request_count" INTEGER NOT NULL DEFAULT 0,
+    "last_requested" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

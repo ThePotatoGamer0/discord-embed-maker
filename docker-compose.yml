@@ -1,0 +1,13 @@
+services:
+  discord-embed-maker:
+    build: .
+    container_name: discord-embed-maker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:./data/embeds.sqlite
+      - NODE_ENV=production
+    volumes:
+      # Persist the SQLite database outside the container
+      - ./data:/app/data

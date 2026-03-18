@@ -1,0 +1,16 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+model Embed {
+  key            String   @id
+  config         String
+  request_count  Int      @default(0)
+  last_requested DateTime @default(now())
+  created_at     DateTime @default(now())
+}
